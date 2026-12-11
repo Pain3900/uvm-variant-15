@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from .isa import Instruction, Opcode
+from .machine_code import encode
 
 NUMBER = r"([0-9]+)"
 CELL = rf"\[\s*{NUMBER}\s*\]"
@@ -40,19 +41,22 @@ def parse_program(source: str) -> list[Instruction]:
 
 
 def main() -> None:
-    """Прочитать программу и при тестировании вывести поля инструкций."""
+    """Собрать программу и при тестировании вывести её машинный код."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="исходный файл")
-    parser.add_argument("output", type=Path, help="будущий двоичный файл")
-    parser.add_argument("--test", action="store_true", help="показать поля")
+    parser.add_argument("output", type=Path, help="выходной двоичный файл")
+    parser.add_argument("--test", action="store_true", help="показать байты")
     args = parser.parse_args()
     try:
         program = parse_program(args.source.read_text(encoding="utf-8"))
+        commands = [encode(instruction) for instruction in program]
+        args.output.write_bytes(b"".join(commands))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Ошибка: {error}\n")
+    print(f"Ассемблировано команд: {len(commands)}")
     if args.test:
-        for instruction in program:
-            print(instruction.fields())
+        for command in commands:
+            print(", ".join(f"0x{byte:02X}" for byte in command))
 
 
 if __name__ == "__main__":
