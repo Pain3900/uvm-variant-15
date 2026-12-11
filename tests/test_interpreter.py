@@ -42,6 +42,11 @@ class InterpreterTests(unittest.TestCase):
         expected.update({10: 7, 12: 41, 20: 7, 22: 41})
         self.assertEqual(cells_by_address(dump), expected)
 
+    def test_unary_minus(self):
+        dump = run_example("neg", "5:9")
+        expected = {5: 17, 6: -17, 7: 17, 8: 0, 9: -1073741823}
+        self.assertEqual(cells_by_address(dump), expected)
+
     def test_rejects_truncated_command(self):
         with self.assertRaisesRegex(ValueError, "команда 1"):
             execute(b"\x2a")

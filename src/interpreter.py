@@ -17,8 +17,8 @@ def execute_instruction(command: Instruction, memory: list[int]) -> None:
         memory[b] = memory[c]
     elif command.opcode == Opcode.WRITE:
         memory[c] = memory[b]
-    else:
-        raise ValueError(f"операция {command.opcode.name} ещё не реализована")
+    elif command.opcode == Opcode.NEG:
+        memory[b] = -memory[c]
 
 
 def execute(program: bytes) -> list[int]:
@@ -29,7 +29,8 @@ def execute(program: bytes) -> list[int]:
         try:
             execute_instruction(decode(chunk), memory)
         except ValueError as error:
-            raise ValueError(f"команда {offset // COMMAND_SIZE + 1}: {error}")
+            number = offset // COMMAND_SIZE + 1
+            raise ValueError(f"команда {number}: {error}") from error
     return memory
 
 
