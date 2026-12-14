@@ -2,7 +2,7 @@
 
 import argparse
 from pathlib import Path
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 from .isa import MAX_ADDRESS, MEMORY_SIZE, Instruction, Opcode
 from .machine_code import COMMAND_SIZE, decode
@@ -48,12 +48,14 @@ def parse_range(value: str) -> tuple[int, int]:
 
 def dump_memory(memory: list[int], start: int, end: int, output: Path) -> None:
     """Сохранить ячейки из включительного диапазона в XML."""
-    root = ET.Element("memory", start=str(start), end=str(end))
+    root = element_tree.Element("memory", start=str(start), end=str(end))
     for address in range(start, end + 1):
-        cell = ET.SubElement(root, "cell", address=str(address))
+        cell = element_tree.SubElement(root, "cell", address=str(address))
         cell.text = str(memory[address])
-    ET.indent(root, space="  ")
-    ET.ElementTree(root).write(output, encoding="utf-8", xml_declaration=True)
+    element_tree.indent(root, space="  ")
+    element_tree.ElementTree(root).write(
+        output, encoding="utf-8", xml_declaration=True
+    )
 
 
 def main() -> None:

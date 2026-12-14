@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 from src.interpreter import execute, parse_range
 from test_assembler import EXAMPLES
@@ -25,7 +25,7 @@ def run_example(name, address_range):
             subprocess.run(
                 [PROJECT / "run.sh", *args], check=True, capture_output=True
             )
-        return ET.parse(dump).getroot()
+        return element_tree.parse(dump).getroot()
 
 
 def cells_by_address(root):
